@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VARRO — Commercial Monitor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Bebas+Neue&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --aurum: #C9A84C;
+      --obsidian: #0D0D0D;
+      --charcoal: #1A1A1A;
+      --deep: #111111;
+      --ecru: #E8E4DC;
+      --red: #C0392B;
+      --amber: #D4A017;
+      --green: #27AE60;
+    }
+
+    body {
+      background: var(--obsidian);
+      color: var(--ecru);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--deep);
+      border-bottom: 1px solid var(--aurum);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .varro-sigil {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--aurum);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: var(--aurum);
+      letter-spacing: 1px;
+    }
+
+    .header-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--aurum);
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: rgba(232,228,220,0.5);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: rgba(232,228,220,0.4);
+      text-align: right;
+    }
+
+    .stamp {
+      font-size: 11px;
+      color: var(--aurum);
+      opacity: 0.6;
+      margin-top: 4px;
+    }
+
+    main {
+      padding: 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Tri-light bar */
+    .trilight-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .trilight-card {
+      background: var(--charcoal);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 4px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .trilight-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot-amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot-red   { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+
+    .trilight-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .trilight-count {
+      margin-left: auto;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      color: var(--aurum);
+    }
+
+    /* Section headers */
+    .section-header {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      letter-spacing: 4px;
+      color: var(--aurum);
+      border-bottom: 1px solid rgba(201,168,76,0.3);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      margin-top: 32px;
+      text-transform: uppercase;
+    }
+
+    /* Venture grid */
+    .venture-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .venture-card {
+      background: var(--charcoal);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 4px;
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    .venture-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .venture-card.green::before { background: var(--green); }
+    .venture-card.amber::before { background: var(--amber); }
+    .venture-card.red::before   { background: var(--red); }
+
+    .venture-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--ecru);
+      margin-bottom: 4px;
+    }
+
+    .venture-status {
+      font-size: 12px;
+      color: rgba(232,228,220,0.5);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .venture-meta {
+      margin-top: 12px;
+      font-size: 13px;
+      color: rgba(232,228,220,0.7);
+      line-height: 1.6;
+    }
+
+    /* Build queue table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--aurum);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(201,168,76,0.3);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(232,228,220,0.05);
+      color: rgba(232,228,220,0.8);
+      vertical-align: top;
+    }
+
+    tr:hover td { background: rgba(201,168,76,0.04); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .badge-high    { background: rgba(192,57,43,0.25); color: #E74C3C; border: 1px solid rgba(192,57,43,0.4); }
+    .badge-medium  { background: rgba(212,160,23,0.2); color: var(--amber); border: 1px solid rgba(212,160,23,0.4); }
+    .badge-pending { background: rgba(201,168,76,0.1); color: var(--aurum); border: 1px solid rgba(201,168,76,0.3); }
+    .badge-green   { background: rgba(39,174,96,0.2);  color: var(--green); border: 1px solid rgba(39,174,96,0.4); }
+
+    /* Open decisions */
+    .decision-list { list-style: none; }
+    .decision-list li {
+      padding: 12px 16px;
+      background: var(--charcoal);
+      border-left: 3px solid var(--amber);
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: rgba(232,228,220,0.85);
+      line-height: 1.6;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .decision-list li .decision-meta {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--aurum);
+      margin-bottom: 4px;
+    }
+
+    /* DNS status */
+    .dns-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .dns-row {
+      background: var(--charcoal);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 4px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dns-domain { font-size: 13px; color: var(--ecru); }
+    .dns-live   { color: var(--green); font-family: 'Bebas Neue'; font-size: 12px; letter-spacing: 2px; }
+    .dns-pending{ color: var(--amber); font-family: 'Bebas Neue'; font-size: 12px; letter-spacing: 2px; }
+
+    footer {
+      margin-top: 48px;
+      padding: 24px 32px;
+      border-top: 1px solid rgba(201,168,76,0.2);
+      text-align: center;
+    }
+
+    .footer-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: rgba(201,168,76,0.4);
+    }
+
+    .loading { color: rgba(232,228,220,0.3); font-size: 13px; padding: 20px 0; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="varro-sigil">V</div>
+    <div>
+      <div class="header-title">VARRO</div>
+      <div class="header-sub">Commercial Monitor · Phalanx Prime</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="live-date">—</div>
+    <div class="stamp">VARRO-MONITOR · READ-ONLY</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Tri-light summary -->
+  <div class="trilight-bar">
+    <div class="trilight-card">
+      <div class="trilight-dot dot-green"></div>
+      <div class="trilight-label">Complete</div>
+      <div class="trilight-count" id="count-green">—</div>
+    </div>
+    <div class="trilight-card">
+      <div class="trilight-dot dot-amber"></div>
+      <div class="trilight-label">In Progress</div>
+      <div class="trilight-count" id="count-amber">—</div>
+    </div>
+    <div class="trilight-card">
+      <div class="trilight-dot dot-red"></div>
+      <div class="trilight-label">Blocked</div>
+      <div class="trilight-count" id="count-red">—</div>
+    </div>
+  </div>
+
+  <!-- Venture Status -->
+  <div class="section-header">Venture Status</div>
+  <div class="venture-grid">
+    <div class="venture-card green">
+      <div class="venture-name">Phalanx Digital (Wedge)</div>
+      <div class="venture-status">Live · wedge.phalanxprime.com.au</div>
+      <div class="venture-meta">Landing page live. HubSpot CRM active. BD pipeline seeded. Nightly sync running.</div>
+    </div>
+    <div class="venture-card amber">
+      <div class="venture-name">Collective Writings</div>
+      <div class="venture-status">In Build · read.collectivewritings.com.au</div>
+      <div class="venture-meta">CW Library live. 11 GCC books queued for WRI-01 expansion. Blood Ledger = launch title. PPH agent stack active.</div>
+    </div>
+    <div class="venture-card amber">
+      <div class="venture-name">Atelier GF</div>
+      <div class="venture-status">Pre-Launch · Flask + Stripe + PostgreSQL</div>
+      <div class="venture-meta">Railway deployment pending. Launch target: 29 May 2026. Repo: shaneheath-cmyk/atelier-gf.</div>
+    </div>
+    <div class="venture-card amber">
+      <div class="venture-name">Carpartshub</div>
+      <div class="venture-status">Operational · Scout Managed</div>
+      <div class="venture-meta">Scout routing orders. Parts Square middleware — call with Daniel Hofmann pending.</div>
+    </div>
+    <div class="venture-card amber">
+      <div class="venture-name">99 Spikyrd</div>
+      <div class="venture-status">Setup · HyperSKU Pending</div>
+      <div class="venture-meta">HyperSKU vetting in progress. WooCommerce required. Contact: Faye.</div>
+    </div>
+    <div class="venture-card amber">
+      <div class="venture-name">PawHaus</div>
+      <div class="venture-status">Setup · pawhaus.com.au</div>
+      <div class="venture-meta">Scout managed. HyperSKU vetting concurrent with 99 Spikyrd.</div>
+    </div>
+    <div class="venture-card amber">
+      <div class="venture-name">Southern Tablelands Hydroponics</div>
+      <div class="venture-status">Early Stage · Scout Managed</div>
+      <div class="venture-meta">Supplier sourcing brief active. Routing and margin tracking via Scout.</div>
+    </div>
+    <div class="venture-card red">
+      <div class="venture-name">Carri</div>
+      <div class="venture-status">Parked · ACT Ride-Hailing</div>
+      <div class="venture-meta">Build queued. No active development. Domain held at VentraIP.</div>
+    </div>
+    <div class="venture-card red">
+      <div class="venture-name">Kids Boutique</div>
+      <div class="venture-status">Parked · TBD</div>
+      <div class="venture-meta">In build queue. No active development commenced.</div>
+    </div>
+  </div>
+
+  <!-- DNS Status -->
+  <div class="section-header">DNS Status</div>
+  <div class="dns-grid">
+    <div class="dns-row"><span class="dns-domain">wedge.phalanxprime.com.au</span><span class="dns-live">● LIVE</span></div>
+    <div class="dns-row"><span class="dns-domain">giles.phalanxprime.com.au</span><span class="dns-live">● LIVE</span></div>
+    <div class="dns-row"><span class="dns-domain">read.collectivewritings.com.au</span><span class="dns-live">● LIVE</span></div>
+    <div class="dns-row"><span class="dns-domain">cwstudio.collectivewritings.com.au</span><span class="dns-live">● LIVE</span></div>
+    <div class="dns-row"><span class="dns-domain">pph.phalanxprime.com.au</span><span class="dns-live">● LIVE</span></div>
+    <div class="dns-row"><span class="dns-domain">maro.phalanxprime.com.au</span><span class="dns-pending">⧖ PENDING</span></div>
+    <div class="dns-row"><span class="dns-domain">voice.phalanxprime.com.au</span><span class="dns-pending">⧖ PENDING</span></div>
+    <div class="dns-row"><span class="dns-domain">bec.phalanxprime.com.au</span><span class="dns-pending">⧖ PENDING</span></div>
+  </div>
+
+  <!-- Open Decisions -->
+  <div class="section-header">Open Decisions — PMAJ Action Required</div>
+  <ul class="decision-list" id="decision-list">
+    <li>
+      <div class="decision-meta">PMAJ DECISION · KONSTANTIN</div>
+      Confirm CLAUDE.md on PAX-NODE-01 + supply Anthropic API key + .env values to unblock Konstantin autonomous architecture.
+    </li>
+    <li>
+      <div class="decision-meta">PMAJ DECISION · INFRASTRUCTURE</div>
+      VentraIP CNAMEs — 3 remaining: maro, voice, bec → cname.vercel-dns.com
+    </li>
+    <li>
+      <div class="decision-meta">PMAJ DECISION · VIDEO STUDIO</div>
+      Supply Kling API key + Pexels API key to unblock Video Studio build.
+    </li>
+    <li>
+      <div class="decision-meta">PMAJ DECISION · PARTS SQUARE</div>
+      Call with Daniel Hofmann (dan@square.parts) pending — middleware integration for carpartshub.
+    </li>
+  </ul>
+
+  <!-- Build Queue -->
+  <div class="section-header">Build Queue</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Build</th>
+        <th>Ecosystem</th>
+        <th>Priority</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="build-queue-body">
+      <tr><td colspan="4" class="loading">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Recent Handoff Notes -->
+  <div class="section-header">Recent Session Handoffs</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Title</th>
+        <th>Ecosystem</th>
+        <th>Tri-Light</th>
+      </tr>
+    </thead>
+    <tbody id="handoff-body">
+      <tr><td colspan="4" class="loading">Loading...</td></tr>
+    </tbody>
+  </table>
+
+
+  <!-- SSOT Compliance Audit Register -->
+  <div class="section-header" style="border-left: 3px solid #C9A84C; padding-left: 0.8rem; margin-top: 2rem;">
+    SSOT Compliance Audit — Varro Monitor (14-Day Mandate: 25 May – 8 Jun 2026)
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem;">
+    <div style="background:#111;border:1px solid #2a2a2a;border-radius:6px;padding:1rem;text-align:center;">
+      <div style="font-size:2rem;font-weight:700;color:#2ecc71;" id="audit-pass">—</div>
+      <div style="font-size:0.72rem;color:#888;margin-top:0.3rem;">PASS</div>
+    </div>
+    <div style="background:#111;border:1px solid #2a2a2a;border-radius:6px;padding:1rem;text-align:center;">
+      <div style="font-size:2rem;font-weight:700;color:#e74c3c;" id="audit-fail">—</div>
+      <div style="font-size:0.72rem;color:#888;margin-top:0.3rem;">FAIL</div>
+    </div>
+    <div style="background:#111;border:1px solid #2a2a2a;border-radius:6px;padding:1rem;text-align:center;">
+      <div style="font-size:2rem;font-weight:700;color:#C9A84C;" id="audit-rate">—</div>
+      <div style="font-size:0.72rem;color:#888;margin-top:0.3rem;">COMPLIANCE RATE</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Interaction ID</th>
+        <th>Output Type</th>
+        <th>Banner</th>
+        <th>ID Stamped</th>
+        <th>Tri-Light</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody id="audit-body">
+      <tr><td colspan="7" class="loading">Loading...</td></tr>
+    </tbody>
+  </table>
+
+
+</main>
+
+<footer>
+  <div class="footer-text">VARRO · COMMERCIAL OBSERVER · PHALANX PRIME · READ-ONLY ACCESS · REPORTS TO PMAJ</div>
+</footer>
+
+<script>
+  // Live date
+  function updateDate() {
+    const now = new Date();
+    document.getElementById('live-date').textContent = now.toLocaleDateString('en-AU', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZone: 'Australia/Sydney'
+    });
+  }
+  updateDate();
+  setInterval(updateDate, 60000);
+
+  const API_BASE = 'https://app.base44.com/api/apps/6a09c0c145d07632a00a058f';
+
+  async function fetchEntity(name, params = '') {
+    try {
+      const res = await fetch(`${API_BASE}/entities/${name}?${params}`, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : (data.records || []);
+    } catch(e) { return []; }
+  }
+
+
+  async function loadAuditRegister() {
+    const records = await fetchEntity('SSAuditRegister', 'limit=50&sort=-created_date');
+    const tbody = document.getElementById('audit-body');
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="loading">No audit records yet</td></tr>';
+      return;
+    }
+    let pass = 0, fail = 0;
+    records.forEach(r => { if (r.compliance_result === 'PASS') pass++; else if (r.compliance_result === 'FAIL') fail++; });
+    const total = pass + fail;
+    document.getElementById('audit-pass').textContent = pass;
+    document.getElementById('audit-fail').textContent = fail;
+    document.getElementById('audit-rate').textContent = total ? Math.round((pass/total)*100) + '%' : '—';
+    const tick = v => v ? '✅' : '❌';
+    tbody.innerHTML = records.map(r => `
+      <tr>
+        <td>${r.session_date || '—'}</td>
+        <td style="font-size:0.72rem;color:#C9A84C;">${r.interaction_id || '—'}</td>
+        <td>${r.output_type || '—'}</td>
+        <td style="text-align:center;">${tick(r.banner_applied)}</td>
+        <td style="text-align:center;">${tick(r.interaction_id_stamped)}</td>
+        <td style="text-align:center;">${r.trilight_required ? tick(r.trilight_applied) : '—'}</td>
+        <td><span class="badge ${r.compliance_result === 'PASS' ? 'badge-green' : 'badge-high'}">${r.compliance_result || '—'}</span></td>
+      </tr>`).join('');
+  }
+
+
+  async function loadBuildQueue() {
+    const records = await fetchEntity('BuildRequest', 'limit=20&sort=-created_date');
+    const tbody = document.getElementById('build-queue-body');
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="loading">No records loaded — authentication required</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map(r => `
+      <tr>
+        <td>${r.title || '—'}</td>
+        <td>${r.ecosystem_area || '—'}</td>
+        <td><span class="badge ${r.priority === 'High' || r.priority === 'HIGH' ? 'badge-high' : 'badge-medium'}">${r.priority || '—'}</span></td>
+        <td><span class="badge ${r.status === 'Green Gated' || r.status === 'Complete' ? 'badge-green' : 'badge-pending'}">${r.status || '—'}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadHandoffs() {
+    const records = await fetchEntity('HandoffNote', 'limit=8&sort=-session_date');
+    const tbody = document.getElementById('handoff-body');
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="loading">No records loaded — authentication required</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map(r => {
+      const tl = r.tri_light || '';
+      const dot = tl.includes('GREEN') ? '🟢' : tl.includes('AMBER') ? '🟡' : tl.includes('RED') ? '🔴' : '—';
+      return `
+        <tr>
+          <td>${r.session_date || '—'}</td>
+          <td>${r.title || '—'}</td>
+          <td>${r.ecosystem_area || '—'}</td>
+          <td>${dot}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function loadTrilight() {
+    const records = await fetchEntity('HandoffNote', 'limit=20&sort=-session_date');
+    let green = 0, amber = 0, red = 0;
+    records.forEach(r => {
+      const tl = r.tri_light || '';
+      if (tl.includes('GREEN')) green++;
+      else if (tl.includes('AMBER')) amber++;
+      else if (tl.includes('RED')) red++;
+    });
+    document.getElementById('count-green').textContent = green;
+    document.getElementById('count-amber').textContent = amber;
+    document.getElementById('count-red').textContent = red;
+  }
+
+  loadBuildQueue();
+  loadHandoffs();
+  loadTrilight();
+  loadAuditRegister();
+</script>
+
+</body>
+</html>
